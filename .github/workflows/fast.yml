@@ -1,0 +1,41 @@
+name: Fast bot (experiment)
+
+on:
+  schedule:
+    # Every 30 minutes on weekdays (UTC). The bot skips any check when the market is closed.
+    - cron: "5,35 13-20 * * 1-5"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      FAST_ALPACA_API_KEY: ${{ secrets.FAST_ALPACA_API_KEY }}
+      FAST_ALPACA_SECRET_KEY: ${{ secrets.FAST_ALPACA_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run the fast bot (practice money only)
+        run: python fast_bot.py
+      - name: Summary
+        if: always()
+        run: python fast_summary.py
+      - name: Save the fast bot's log
+        if: always()
+        run: |
+          git config user.name "stock-bot"
+          git config user.email "stock-bot@users.noreply.github.com"
+          git add fast_bot.log
+          git diff --cached --quiet || (git commit -m "Fast bot log $(date -u +%F)" && git pull --rebase -q && git push)
