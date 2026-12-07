@@ -1,7 +1,7 @@
 """Replay the bot day by day over a date range with $100,000 of pretend money,
 and compare with simply buying SPY on the first day.
 
-Usage:  python simulate.py 2026-10-01
+Usage:  python simulate.py 2026-10-01 [starting money, default 100000]
 """
 import datetime as dt
 import os
@@ -15,11 +15,11 @@ from alpaca.data.timeframe import TimeFrame
 import strategy
 from bot import MAX_INVESTED_SHARE, load_settings
 
-START_MONEY = 100_000.0
 
 
 def main():
     start = dt.date.fromisoformat(sys.argv[1] if len(sys.argv) > 1 else "2026-10-01")
+    START_MONEY = float(sys.argv[2].replace(",", "").replace("$", "")) if len(sys.argv) > 2 else 100_000.0
     s = load_settings()
     data = StockHistoricalDataClient(s["api_key"], s["secret_key"])
     bars = data.get_stock_bars(StockBarsRequest(
@@ -49,12 +49,12 @@ def main():
     bot_value = cash + shares * price
     hold_value = hold_shares * price
     avg = strategy.moving_average(closes)
-    out = [f"Simulation {days[first][0]} to {d}, starting with $100,000",
+    out = [f"Simulation {days[first][0]} to {d}, starting with ${START_MONEY:,.0f}",
            f"SPY on {days[first][0]}: ${days[first][1]:,.2f}; on {d}: ${price:,.2f} "
            f"(usual level ${avg:,.2f}, {(price/avg-1)*100:+.1f}%)",
            "Trades:" if lines else "Trades: none"] + ["  " + l for l in lines] + [
-           f"Bot ends with: ${bot_value:,.0f} ({'invested' if invested else 'in cash'})",
-           f"Just holding SPY ends with: ${hold_value:,.0f}"]
+           f"Bot ends with: ${bot_value:,.2f} ({'invested' if invested else 'in cash'})",
+           f"Just holding SPY ends with: ${hold_value:,.2f}"]
     print("\n".join(out))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:

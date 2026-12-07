@@ -6,6 +6,9 @@ on:
       start:
         description: "Start date (YYYY-MM-DD)"
         default: "2026-10-01"
+      money:
+        description: "Starting money in dollars"
+        default: "100000"
 
 permissions:
   contents: read
@@ -24,4 +27,4 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python simulate.py "${{ inputs.start }}"
+      - run: python simulate.py "${{ inputs.start }}" "${{ inputs.money }}"
