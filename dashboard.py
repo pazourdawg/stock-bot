@@ -169,9 +169,9 @@ def build_fast_html(value, intraday, daily, fills, position, log_lines):
     return f"""<div class="now"><b>What the fast bot is doing</b><br>{pnow}</div>
 <div class="tiles">{tiles_html}</div>
 <h2>How the fast bot decides</h2>
-<ul><li>Every 30 minutes while the market is open, it looks at 11 popular stocks and funds.</li>
+<ul><li>About every 15 minutes while the market is open, it looks at 11 popular stocks and funds. (GitHub sometimes skips a check; that is normal.)</li>
 <li>If it owns nothing, it buys the one that has gone up the most since the morning (if it's up at least 0.5%).</li>
-<li>It sells when that stock falls 1% (to cut the loss) or rises 2% (to lock in a gain), and always before the market closes.</li></ul>
+<li>The moment it buys, it leaves two standing orders at Alpaca: sell if the stock falls 1% (to cut the loss) or rises 2% (to lock in a gain). Alpaca watches the price every second, so these happen right away.</li><li>Anything still owned is sold shortly before the market closes.</li></ul>
 <h2>Today, check by check (Central time)</h2>
 <div class="muted">Its pretend account value through the day. Hover to see exact numbers.</div>{today}
 <h2>Day by day</h2>{days}
