@@ -114,7 +114,74 @@ def line_chart(series, title, money=True, height=260, width=760):
     return f"<div class='legend'>{legend}</div>" + "".join(out)
 
 
-def build_html(account_value, equity_hist, spy_closes, decisions, orders, now):
+CENTRAL = None
+
+
+def central(t):
+    global CENTRAL
+    if CENTRAL is None:
+        from zoneinfo import ZoneInfo
+        CENTRAL = ZoneInfo("America/Chicago")
+    return t.astimezone(CENTRAL)
+
+
+def round_trips(fills):
+    """fills: oldest first, dicts with time, symbol, side, qty, price. Pair each buy with the next sell."""
+    open_buys, trips = {}, []
+    for f in fills:
+        if f["side"] == "Buy":
+            open_buys[f["symbol"]] = f
+        elif f["symbol"] in open_buys:
+            b = open_buys.pop(f["symbol"])
+            profit = (f["price"] - b["price"]) * f["qty"]
+            trips.append({"symbol": f["symbol"], "bought": b, "sold": f, "profit": profit,
+                          "pct": f["price"] / b["price"] - 1})
+    return trips, open_buys
+
+
+def build_fast_html(value, intraday, daily, fills, position, log_lines):
+    if value is None:
+        return ("<p class='muted'>The fast bot's numbers aren't available in this copy of the dashboard. "
+                "Open the newest dashboard from GitHub to see this tab.</p>")
+    gain = value - START_BALANCE
+    trips, _ = round_trips(fills)
+    wins = sum(1 for t in trips if t["profit"] > 0)
+    if position:
+        pnow = (f"It owns <b>{html.escape(position['symbol'])}</b>, bought at ${position['entry']:,.2f}. "
+                f"It's now ${position['price']:,.2f} ({position['pct']:+.1%}). It sells if that reaches "
+                f"-1% or +2%, or before the market closes.")
+    else:
+        pnow = "It owns nothing right now and is waiting for a stock that's clearly rising today."
+    tiles = [("Fast bot's pretend account", f"${value:,.0f}",
+              f"{'Up' if gain >= 0 else 'Down'} ${abs(gain):,.0f} from the $100,000 start"),
+             ("Finished trades", str(len(trips)),
+              f"{wins} made money, {len(trips) - wins} lost money" if trips else "None finished yet")]
+    tiles_html = "".join(f"<div class='tile'><div class='muted'>{a}</div><div class='big'>{b}</div>"
+                         f"<div class='muted'>{c}</div></div>" for a, b, c in tiles)
+    trows = "".join(
+        f"<tr><td>{html.escape(t['symbol'])}</td><td>{t['bought']['time']}</td><td>${t['bought']['price']:,.2f}</td>"
+        f"<td>{t['sold']['time']}</td><td>${t['sold']['price']:,.2f}</td>"
+        f"<td>{'+' if t['profit'] >= 0 else '-'}${abs(t['profit']):,.2f} ({t['pct']:+.1%})</td></tr>"
+        for t in reversed(trips[-40:])) or "<tr><td colspan='6' class='muted'>No finished trades yet.</td></tr>"
+    lrows = "".join(f"<li>{html.escape(l)}</li>" for l in log_lines[-15:][::-1]) or "<li>No checks yet.</li>"
+    today = line_chart([("Fast bot", ORANGE, intraday, False)], "Fast bot account today")
+    days = line_chart([("Fast bot", ORANGE, daily, False)], "Fast bot account by day")
+    return f"""<div class="now"><b>What the fast bot is doing</b><br>{pnow}</div>
+<div class="tiles">{tiles_html}</div>
+<h2>How the fast bot decides</h2>
+<ul><li>Every 30 minutes while the market is open, it looks at 11 popular stocks and funds.</li>
+<li>If it owns nothing, it buys the one that has gone up the most since the morning (if it's up at least 0.5%).</li>
+<li>It sells when that stock falls 1% (to cut the loss) or rises 2% (to lock in a gain), and always before the market closes.</li></ul>
+<h2>Today, check by check (Central time)</h2>
+<div class="muted">Its pretend account value through the day. Hover to see exact numbers.</div>{today}
+<h2>Day by day</h2>{days}
+<h2>Finished trades (newest first)</h2>
+<div class="muted">Each row is one buy and the sale that followed it, and how much it made or lost.</div>
+<table><tr><th>Stock</th><th>Bought</th><th>Buy price</th><th>Sold</th><th>Sell price</th><th>Result</th></tr>{trows}</table>
+<h2>What it said at each check</h2><ul class="log">{lrows}</ul>"""
+
+
+def build_html(account_value, equity_hist, spy_closes, decisions, orders, now, fast_html=""):
     """equity_hist/spy_closes: [(date_str, value)] oldest first."""
     # "Just holding": put the starting balance into SPY on the bot's first day
     start_day = equity_hist[0][0] if equity_hist else None
@@ -172,7 +239,7 @@ def build_html(account_value, equity_hist, spy_closes, decisions, orders, now):
                            money=True)
 
     return TEMPLATE.format(now=now, now_box=now_box, tiles=tiles_html, why=why, eq_chart=eq_chart, spy_chart=spy_chart,
-                           rows=rows, orows=orows)
+                           rows=rows, orows=orows, fast=fast_html or build_fast_html(None, [], [], [], None, []))
 
 
 TEMPLATE = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Stock bot dashboard</title>
@@ -190,10 +257,16 @@ h1{{font-size:24px;margin:0}} h2{{font-size:17px;margin:28px 0 6px}}
 table{{border-collapse:collapse;width:100%;font-size:13px}} th,td{{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid)}}
 .now{{background:#e8f1fc;color:#191919;border-left:4px solid #257de0;padding:12px 14px;border-radius:8px;margin:14px 0;font-size:15px;line-height:1.45}}
 .term{{border-bottom:1px dotted currentColor;cursor:help}} p,li{{line-height:1.5}} dt{{font-weight:600;margin-top:10px}} dd{{margin:2px 0 0 0;color:var(--muted)}}
+.tabs{{display:flex;gap:8px;margin:16px 0 4px;border-bottom:1px solid var(--grid)}}
+.tabs button{{font:inherit;font-size:15px;padding:8px 14px;border:0;background:none;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}}
+.tabs button.on{{color:var(--text);border-bottom-color:#257de0;font-weight:600}} .log li{{font-size:13px;margin:3px 0}}
 #tip{{position:fixed;pointer-events:none;background:var(--text);color:var(--bg);font-size:12px;padding:6px 8px;border-radius:6px;display:none}}
 </style></head><body>
-<h1>Your stock bot</h1>
+<h1>Your stock bots</h1>
 <div class="muted">Updated {now}. This is practice only: all the money here is pretend.</div>
+<div class="tabs"><button data-tab="main" class="on">Main bot</button><button data-tab="fast">Fast bot</button></div>
+<div id="tab-fast" class="tab" hidden>{fast}</div>
+<div id="tab-main" class="tab">
 <div class="now"><b>What's happening right now</b><br>{now_box}</div>
 <div class="tiles">{tiles}</div>
 <h2>How the bot decides</h2>
@@ -223,8 +296,13 @@ Every weekday it compares today's price with SPY's <span class="term" title="The
 <dt>Waiting in cash</dt><dd>The bot has sold, or hasn't bought, and the money just sits there. It can't lose value from price drops, but it also doesn't grow when prices rise.</dd>
 <dt>Simple option</dt><dd>Buying SPY once and holding it no matter what. It's the benchmark: if the bot can't beat it, the simple option is better.</dd>
 </dl>
+</div>
 <div id="tip"></div>
 <script>
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{{
+document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!=='tab-'+b.dataset.tab);location.hash=b.dataset.tab;}}));
+if(location.hash==='#fast')document.querySelector('[data-tab=fast]').click();
 const tip=document.getElementById('tip');
 document.querySelectorAll('.hit').forEach(r=>{{const pts=JSON.parse(r.dataset.points);const svg=r.ownerSVGElement;const cross=svg.querySelector('.cross');
 r.addEventListener('mousemove',e=>{{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
@@ -232,6 +310,44 @@ let best=pts[0];for(const q of pts)if(Math.abs(q.x-p.x)<Math.abs(best.x-p.x))bes
 tip.innerHTML='<b>'+best.d+'</b><br>'+Object.entries(best.v).map(([k,v])=>k+': '+v).join('<br>');tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';}});
 r.addEventListener('mouseleave',()=>{{tip.style.display='none';cross.setAttribute('x1',-10);cross.setAttribute('x2',-10);}});}});
 </script></body></html>"""
+
+
+def fast_tab(TradingClient, GetOrdersRequest, QueryOrderStatus, GetPortfolioHistoryRequest):
+    key, secret = os.environ.get("FAST_ALPACA_API_KEY"), os.environ.get("FAST_ALPACA_SECRET_KEY")
+    if not key or not secret:
+        return ""
+    t = TradingClient(key, secret, paper=True)
+    value = float(t.get_account().equity)
+    h = t.get_portfolio_history(GetPortfolioHistoryRequest(period="1D", timeframe="5Min"))
+    intraday = [(central(dt.datetime.fromtimestamp(ts, dt.timezone.utc)).strftime("%H:%M"), float(e))
+                for ts, e in zip(h.timestamp, h.equity) if e]
+    h = t.get_portfolio_history(GetPortfolioHistoryRequest(period="3M", timeframe="1D"))
+    daily = [(dt.datetime.fromtimestamp(ts, dt.timezone.utc).date().isoformat(), float(e))
+             for ts, e in zip(h.timestamp, h.equity) if e]
+    fills = []
+    for o in t.get_orders(GetOrdersRequest(status=QueryOrderStatus.CLOSED, limit=500)):
+        if o.filled_at and o.filled_avg_price and float(o.filled_qty or 0) > 0:
+            fills.append({"when": o.filled_at, "time": central(o.filled_at).strftime("%b %d %I:%M %p"),
+                          "symbol": o.symbol, "side": "Buy" if str(o.side).lower().endswith("buy") else "Sell",
+                          "qty": float(o.filled_qty), "price": float(o.filled_avg_price)})
+    fills.sort(key=lambda f: f["when"])
+    position = None
+    for p in t.get_all_positions():
+        position = {"symbol": p.symbol, "entry": float(p.avg_entry_price), "price": float(p.current_price),
+                    "pct": float(p.current_price) / float(p.avg_entry_price) - 1}
+    log_lines = []
+    path = os.path.join(HERE, "fast_bot.log")
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8", errors="replace"):
+            if " INFO " in line or " WARNING " in line:
+                when, msg = line[:19], line.split(" INFO ", 1)[-1].split(" WARNING ", 1)[-1].strip()
+                try:
+                    when = central(dt.datetime.strptime(when, "%Y-%m-%d %H:%M:%S").replace(
+                        tzinfo=dt.timezone.utc)).strftime("%b %d %I:%M %p")
+                except ValueError:
+                    pass
+                log_lines.append(f"{when}: {msg}")
+    return build_fast_html(value, intraday, daily, fills, position, log_lines)
 
 
 def main():
@@ -271,13 +387,14 @@ def main():
                        "status": str(o.status).split(".")[-1].replace("_", " ").title()})
 
     decisions = read_log(os.path.join(HERE, "bot.log"))
-    now = dt.datetime.now().strftime("%b %d, %Y %I:%M %p")
+    fast_html = fast_tab(TradingClient, GetOrdersRequest, QueryOrderStatus, GetPortfolioHistoryRequest)
+    now = central(dt.datetime.now(dt.timezone.utc)).strftime("%b %d, %Y %I:%M %p Central")
     out = os.path.join(HERE, "dashboard.html")
     with open(out, "w", encoding="utf-8") as f:
-        f.write(build_html(account_value, equity_hist, spy_closes, decisions, orders, now))
+        f.write(build_html(account_value, equity_hist, spy_closes, decisions, orders, now, fast_html))
     print("Wrote", out)
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary_path:  # online: show a plain-English summary on the run's page
+    if summary_path and "--summary" in sys.argv:  # online: show a plain-English summary on the run's page
         d0 = decisions[0] if decisions else None
         lines = ["# Your stock bot (practice money only)", "",
                  "**What's happening right now:** " + summary(d0, bool(orders)), "",

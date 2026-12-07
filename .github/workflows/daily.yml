@@ -22,6 +22,8 @@ jobs:
     env:
       ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
       ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      FAST_ALPACA_API_KEY: ${{ secrets.FAST_ALPACA_API_KEY }}
+      FAST_ALPACA_SECRET_KEY: ${{ secrets.FAST_ALPACA_SECRET_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,7 +35,7 @@ jobs:
         run: python bot.py --trade
       - name: Build the dashboard
         if: always()
-        run: python dashboard.py --no-open
+        run: python dashboard.py --no-open --summary
       - uses: actions/upload-artifact@v4
         if: always()
         with:
