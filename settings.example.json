@@ -1,0 +1,5 @@
+{
+  "api_key": "PASTE_YOUR_PAPER_API_KEY_ID",
+  "secret_key": "PASTE_YOUR_PAPER_SECRET_KEY",
+  "live_trading_i_understand_the_risk": false
+}
