@@ -41,7 +41,7 @@ def publish():
     for src, dst in (("dashboard.html", "index.html"), ("report.html", "report.html")):
         if os.path.exists(os.path.join(HERE, src)):
             shutil.copy(os.path.join(HERE, src), os.path.join(HERE, "docs", dst))
-    sh("git", "add", "bot.log", "fast_bot.log", "docs")
+    sh("git", "add", *[f for f in ("bot.log", "fast_bot.log", "docs") if os.path.exists(os.path.join(HERE, f))])
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=HERE).returncode:
         sh("git", "commit", "-q", "-m", f"Bot update {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M} UTC")
         for _ in range(3):

@@ -2,7 +2,7 @@
 import os
 import re
 
-START = 100_000.0
+START = 1_000.0
 
 
 def main():
@@ -13,7 +13,7 @@ def main():
     value = float(re.search(r"account \$([\d.]+)", checks[-1]).group(1)) if checks else START
     out = ["# Fast bot (experiment, practice money only)", "",
            f"**Pretend account:** ${value:,.2f}, {'up' if value >= START else 'down'} "
-           f"${abs(value-START):,.2f} from the $100,000 start.",
+           f"${abs(value-START):,.2f} from the $1,000 start.",
            f"**Trades so far:** {len(trades)}", "", "**Latest actions:**", ""]
     out += [f"- {l[:19]}: {l.split(' INFO ', 1)[1]}" for l in (trades[-10:] or lines[-3:])]
     with open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a", encoding="utf-8") as f:

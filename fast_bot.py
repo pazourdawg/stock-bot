@@ -2,9 +2,9 @@
 PRACTICE MONEY ONLY, in its own separate Alpaca paper account.
 
 Each check:
-  - Each buy comes with two standing orders at Alpaca: sell if the price falls
-    1% (stop loss) or rises 2% (take profit). Alpaca watches the price every
-    second, so these don't depend on GitHub running on time.
+  - At each check, if it owns a stock: sell if it fell 1% from the buy price
+    (stop loss) or rose 2% (take profit). It buys parts of shares, so even a
+    $1,000 account can use its whole budget.
   - If it still owns a stock within 20 minutes of the close, it sells. Nothing is held overnight.
     It never holds anything overnight.
   - If it owns nothing: buy the watchlist stock that has gained the most since
@@ -128,20 +128,14 @@ def main():
         log.info("No stock is up at least %.1f%% today. Waiting.", MIN_GAIN * 100)
         return
     sym, gain = choice
-    budget = min(cash, equity * MAX_SHARE)  # never borrow
-    price = snaps[sym].latest_trade.price
-    qty = int(budget // price)
-    if qty < 1:
-        log.info("Not enough cash to buy a whole share of %s.", sym)
+    budget = round(min(cash, equity * MAX_SHARE), 2)  # never borrow
+    if budget < 1:
+        log.info("Not enough cash to buy.")
         return
-    trading.submit_order(MarketOrderRequest(
-        symbol=sym, qty=qty, side=OrderSide.BUY, time_in_force=TimeInForce.DAY,
-        order_class=OrderClass.BRACKET,
-        take_profit=TakeProfitRequest(limit_price=round(price * (1 + TAKE_PROFIT), 2)),
-        stop_loss=StopLossRequest(stop_price=round(price * (1 - STOP_LOSS), 2))))
-    log.info("BUY %d shares of %s at about $%.2f ($%.2f): up %+.1f%% since this morning, the strongest "
-             "on the list. Auto-sell set at $%.2f (-1%%) or $%.2f (+2%%)", qty, sym, price, qty * price,
-             gain * 100, price * (1 - STOP_LOSS), price * (1 + TAKE_PROFIT))
+    trading.submit_order(MarketOrderRequest(symbol=sym, notional=budget, side=OrderSide.BUY,
+                                            time_in_force=TimeInForce.DAY))
+    log.info("BUY $%.2f of %s (part shares are fine): up %+.1f%% since this morning, the strongest "
+             "on the list. It will sell at -1%% or +2%%, or before the close", budget, sym, gain * 100)
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ import webbrowser
 import strategy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-START_BALANCE = 100_000  # Alpaca paper accounts start here
+START_BALANCE = 1_000  # each pretend account starts with $1,000
 BLUE, ORANGE, GRAY = "#257de0", "#f47230", "#8a8a8a"
 
 LINE = re.compile(
@@ -152,8 +152,8 @@ def build_fast_html(value, intraday, daily, fills, position, log_lines):
                 f"-1% or +2%, or before the market closes.")
     else:
         pnow = "It owns nothing right now and is waiting for a stock that's clearly rising today."
-    tiles = [("Fast bot's pretend account", f"${value:,.0f}",
-              f"{'Up' if gain >= 0 else 'Down'} ${abs(gain):,.0f} from the $100,000 start"),
+    tiles = [("Fast bot's pretend account", f"${value:,.2f}",
+              f"{'Up' if gain >= 0 else 'Down'} ${abs(gain):,.0f} from the ${START_BALANCE:,} start"),
              ("Finished trades", str(len(trips)),
               f"{wins} made money, {len(trips) - wins} lost money" if trips else "None finished yet")]
     tiles_html = "".join(f"<div class='tile'><div class='muted'>{a}</div><div class='big'>{b}</div>"
@@ -171,7 +171,7 @@ def build_fast_html(value, intraday, daily, fills, position, log_lines):
 <h2>How the fast bot decides</h2>
 <ul><li>About every 10 minutes while the market is open, it looks at 11 popular stocks and funds.</li>
 <li>If it owns nothing, it buys the one that has gone up the most since the morning (if it's up at least 0.5%).</li>
-<li>The moment it buys, it leaves two standing orders at Alpaca: sell if the stock falls 1% (to cut the loss) or rises 2% (to lock in a gain). Alpaca watches the price every second, so these happen right away.</li><li>Anything still owned is sold shortly before the market closes.</li></ul>
+<li>At every check, it sells if that stock has fallen 1% (to cut the loss) or risen 2% (to lock in a gain) since it bought.</li><li>Anything still owned is sold 20 minutes before the market closes, so nothing is held overnight.</li><li>It can buy part of a share, so the whole $1,000 gets used.</li></ul>
 <h2>Today, check by check (Central time)</h2>
 <div class="muted">Its pretend account value through the day. Hover to see exact numbers.</div>{today}
 <h2>Day by day</h2>{days}
@@ -207,7 +207,7 @@ def build_glance(now, main_info, fast_info, spy_today):
         pct = change / (value - change) if value - change else 0
         color = "#0a7d32" if change >= 0 else "#c0392b"
         body = "".join(f"<li>{x}</li>" for x in lines)
-        return (f"<div class='card'><div class='muted'>{title}</div><div class='big'>${value:,.0f}</div>"
+        return (f"<div class='card'><div class='muted'>{title}</div><div class='big'>${value:,.2f}</div>"
                 f"<div style='color:{color};font-weight:600'>{money(change, True)} today ({pct:+.2%})</div>"
                 f"<ul>{body}</ul></div>")
     cards = []
@@ -237,7 +237,7 @@ def build_glance(now, main_info, fast_info, spy_today):
     color = "#0a7d32" if total_change >= 0 else "#c0392b"
     chart = (line_chart([("Fast bot", ORANGE, fast_info["intraday"], False)], "Fast bot today", height=180)
              if fast_info else "")
-    return GLANCE.format(now=now, total=f"${total:,.0f}", change=money(total_change, True), color=color,
+    return GLANCE.format(now=now, total=f"${total:,.2f}", change=money(total_change, True), color=color,
                          cards="".join(cards), market=market, chart=chart)
 
 
@@ -297,8 +297,8 @@ def build_html(account_value, equity_hist, spy_closes, decisions, orders, now, f
     avg_series, price_series = avg_series[-252:], price_series[-252:]
 
     gain = account_value - START_BALANCE
-    tiles = [("What your pretend account is worth", f"${account_value:,.0f}",
-              f"{'Up' if gain >= 0 else 'Down'} ${abs(gain):,.0f} from the $100,000 you started with")]
+    tiles = [("What your pretend account is worth", f"${account_value:,.2f}",
+              f"{'Up' if gain >= 0 else 'Down'} ${abs(gain):,.0f} from the ${START_BALANCE:,} you started with")]
     if hold_now is not None:
         diff = account_value - hold_now
         tiles.append(("If you had simply bought SPY and never touched it", f"${hold_now:,.0f}",
@@ -383,7 +383,7 @@ Every weekday it compares today's price with SPY's <span class="term" title="The
 <table><tr><th>Date</th><th>SPY price</th><th>Usual level</th><th>Difference</th><th>Bot's call</th><th>What it did</th></tr>{rows}</table>
 <h2>Words used here</h2>
 <dl>
-<dt>Pretend account (paper trading)</dt><dd>A practice account from Alpaca with $100,000 of fake money. It works like the real thing, but nothing you win or lose is real.</dd>
+<dt>Pretend account (paper trading)</dt><dd>A practice account from Alpaca with $1,000 of fake money. It works like the real thing, but nothing you win or lose is real.</dd>
 <dt>SPY</dt><dd>One investment that holds the 500 biggest US companies. When people say "the stock market went up," they usually mean this group.</dd>
 <dt>Usual level (200-day average)</dt><dd>SPY's average price over roughly the last 10 months. It shows the general direction and ignores day-to-day noise.</dd>
 <dt>Waiting in cash</dt><dd>The bot has sold, or hasn't bought, and the money just sits there. It can't lose value from price drops, but it also doesn't grow when prices rise.</dd>
