@@ -81,7 +81,34 @@ def rotation_rule(px):
     return pd.Series(out, index=px.index)
 
 
-def stats(daily, start, money=10_000.0):
+def hybrid_rule(px, emergency=0.03, rotate=False):
+    """Hybrid: decide at each month end (trend up -> stocks, down -> out). Between month
+    ends, check daily and only bail out early in an emergency: SPY closes more than
+    `emergency` below its 200-day average. Re-entry waits for the next month end.
+    rotate=True: when stocks are in favor, hold whichever of SPY / EFA rose more over
+    12 months; when out, hold bonds (AGG) instead of cash."""
+    spy, avg = px["SPY"], px["SPY"].rolling(200).mean()
+    r12 = px / px.shift(252) - 1
+    ends, out, cur = month_ends(px.index), [], "SHY"
+    for d in px.index:
+        if pd.isna(avg[d]):
+            out.append(cur)
+            continue
+        if d in ends:
+            if spy[d] > avg[d]:
+                if rotate and pd.notna(r12.loc[d, "EFA"]) and r12.loc[d, "EFA"] > r12.loc[d, "SPY"]:
+                    cur = "EFA"
+                else:
+                    cur = "SPY"
+            else:
+                cur = "AGG" if rotate else "SHY"
+        elif cur in ("SPY", "EFA") and spy[d] < avg[d] * (1 - emergency):
+            cur = "AGG" if rotate else "SHY"
+        out.append(cur)
+    return pd.Series(out, index=px.index)
+
+
+def stats(daily, start, money=1_000.0):
     r = daily[daily.index >= start]
     growth = (1 + r).cumprod()
     value = money * growth.iloc[-1]
@@ -91,7 +118,7 @@ def stats(daily, start, money=10_000.0):
     return value, yearly, worst
 
 
-def regular(px, start, weekly=50.0):
+def regular(px, start, weekly=5.0):
     spy = px["SPY"][px.index >= start]
     shares, put_in, peak_gap = 0.0, 0.0, 0.0
     last_week = None
@@ -109,25 +136,34 @@ def regular(px, start, weekly=50.0):
 def main():
     px = load_prices()
     plans = {"hold": pd.Series("SPY", index=px.index), "current": current_rule(px),
-             "monthly": monthly_rule(px), "rotation": rotation_rule(px)}
+             "monthly": monthly_rule(px), "rotation": rotation_rule(px),
+             "hybrid": hybrid_rule(px), "hybrid_rot": hybrid_rule(px, rotate=True)}
     results = {k: run_signals(px, v) for k, v in plans.items()}
     names = {"hold": "Just hold SPY", "current": "Current rule (daily check)",
-             "monthly": "Idea 1: wait, check monthly", "rotation": "Idea 3: monthly rotation"}
-    lines = [f"Prices through {px.index[-1].date()}. Starting money $10,000.", ""]
+             "monthly": "Idea 1: wait, check monthly", "rotation": "Idea 3: monthly rotation",
+             "hybrid": "Hybrid A: monthly + emergency exit", "hybrid_rot": "Hybrid B: A + rotation"}
+    lines = [f"Prices through {px.index[-1].date()}. Starting money $1,000.", ""]
     for start, label in WINDOWS:
         lines.append(f"== {label} ==")
-        lines.append(f"{'Plan':32} {'Ends with':>12} {'Per year':>9} {'Worst drop':>11} {'Trades':>7}")
+        lines.append(f"{"Plan":36} {'Ends with':>12} {'Per year':>9} {'Worst drop':>11} {'Trades':>7}")
         for k in plans:
             daily, _ = results[k]
             sig = plans[k][plans[k].index >= start]
             n = int((sig != sig.shift(1)).sum()) - 1 if k != "hold" else 0
             v, y, w = stats(daily, start)
             ys = f"{y*100:+.1f}%" if y is not None else "-"
-            lines.append(f"{names[k]:32} {'$'+format(v, ',.0f'):>12} {ys:>9} {w*100:>10.0f}% {n:>7}")
+            lines.append(f"{names[k]:36} {'$'+format(v, ',.2f'):>12} {ys:>9} {w*100:>10.0f}% {n:>7}")
         put_in, end, worst = regular(px, start)
-        lines.append(f"{'Idea 2: $50 every week':32} {'$'+format(end, ',.0f'):>12} "
+        lines.append(f"{"Idea 2: $5 every week":36} {'$'+format(end, ',.0f'):>12} "
                      f"(put in ${put_in:,.0f}; worst point {worst*100:.0f}% vs money put in)")
         lines.append("")
+    # robustness: does Hybrid A depend on the exact 3% emergency line?
+    lines.append("Hybrid A with other emergency lines (since 2004 / since 2016):")
+    for e in (0.02, 0.03, 0.05, 0.08):
+        d, _ = run_signals(px, hybrid_rule(px, emergency=e))
+        a, b = stats(d, "2004-01-01"), stats(d, "2016-01-01")
+        lines.append(f"  {e:.0%}: ${a[0]:,.2f} (worst {a[2]*100:.0f}%) / ${b[0]:,.2f} (worst {b[2]*100:.0f}%)")
+    lines.append("")
     # what each plan holds now
     lines.append("Holding right now: " + ", ".join(f"{names[k]}: {plans[k].iloc[-1]}" for k in plans if k != "hold"))
     print("\n".join(lines))
