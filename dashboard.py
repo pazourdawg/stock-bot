@@ -169,7 +169,7 @@ def build_fast_html(value, intraday, daily, fills, position, log_lines):
     return f"""<div class="now"><b>What the fast bot is doing</b><br>{pnow}</div>
 <div class="tiles">{tiles_html}</div>
 <h2>How the fast bot decides</h2>
-<ul><li>About every 15 minutes while the market is open, it looks at 11 popular stocks and funds. (GitHub sometimes skips a check; that is normal.)</li>
+<ul><li>About every 10 minutes while the market is open, it looks at 11 popular stocks and funds.</li>
 <li>If it owns nothing, it buys the one that has gone up the most since the morning (if it's up at least 0.5%).</li>
 <li>The moment it buys, it leaves two standing orders at Alpaca: sell if the stock falls 1% (to cut the loss) or rises 2% (to lock in a gain). Alpaca watches the price every second, so these happen right away.</li><li>Anything still owned is sold shortly before the market closes.</li></ul>
 <h2>Today, check by check (Central time)</h2>
@@ -241,7 +241,7 @@ def build_glance(now, main_info, fast_info, spy_today):
                          cards="".join(cards), market=market, chart=chart)
 
 
-GLANCE = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Today at a glance</title>
+GLANCE = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Today at a glance</title><meta http-equiv="refresh" content="300">
 <style>
 :root{{--bg:#fff;--card:#f6f6f4;--text:#191919;--muted:#666;--grid:#e4e4e0}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#191919;--card:#232322;--text:#efefef;--muted:#9c9c9c;--grid:#333}}}}
@@ -262,7 +262,7 @@ h1{{font-size:22px;margin:0}} .muted{{color:var(--muted);font-size:13px}}
 <div class="market">{market}</div>
 <div class="cards">{cards}</div>
 <h2 style="font-size:16px;margin:22px 0 4px">Fast bot's money through today</h2>{chart}
-<p>Want the details? Open <b>report.html</b> (in the same download) for every trade, why it happened, and charts.</p>
+<p>Want the details? <a href="report.html"><b>Open the detailed report</b></a> for every trade, why it happened, and charts. This page refreshes itself every 5 minutes.</p>
 <div id="tip"></div>
 <script>
 const tip=document.getElementById('tip');

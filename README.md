@@ -9,9 +9,9 @@ last 200 trading days, about 10 months). Hold cash once it drops more than 1%
 below. In between, do nothing.
 
 ## Where to see what it did
-Open the **Actions** tab, then click the newest "Daily paper trade" run. The
-summary at the top explains what happened in plain English. For charts, scroll
-down to **Artifacts** and download **dashboard**.
+The live page: https://pazourdawg.github.io/stock-bot/ (quick view, refreshes
+itself) and https://pazourdawg.github.io/stock-bot/report.html (details).
+One GitHub job ("All-day bots") runs both bots each market day.
 
 ## Files
 - `strategy.py`: the rule

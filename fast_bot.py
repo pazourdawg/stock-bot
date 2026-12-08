@@ -1,11 +1,11 @@
-"""Fast bot (experiment): short-term momentum, checked about every 15 minutes.
+"""Fast bot (experiment): short-term momentum, checked about every 10 minutes.
 PRACTICE MONEY ONLY, in its own separate Alpaca paper account.
 
 Each check:
   - Each buy comes with two standing orders at Alpaca: sell if the price falls
     1% (stop loss) or rises 2% (take profit). Alpaca watches the price every
     second, so these don't depend on GitHub running on time.
-  - If it still owns a stock within 75 minutes of the close, it sells (GitHub often skips checks, so it leaves room).
+  - If it still owns a stock within 20 minutes of the close, it sells. Nothing is held overnight.
     It never holds anything overnight.
   - If it owns nothing: buy the watchlist stock that has gained the most since
     this morning's open, if that gain is at least 0.5%.
@@ -30,7 +30,7 @@ STOP_LOSS = 0.01
 TAKE_PROFIT = 0.02
 MIN_GAIN = 0.005
 MAX_SHARE = 0.90
-CLOSE_OUT_MINUTES = 75  # GitHub often skips checks, so sell well before the close
+CLOSE_OUT_MINUTES = 20
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",

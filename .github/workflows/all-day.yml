@@ -1,0 +1,41 @@
+name: All-day bots
+
+on:
+  schedule:
+    # Several start times (UTC) in case GitHub skips one. Only one job runs at a time;
+    # a job that starts while another is running waits, then takes over until the close.
+    - cron: "20 13 * * 1-5"
+    - cron: "20 14 * * 1-5"
+    - cron: "0 16 * * 1-5"
+    - cron: "0 18 * * 1-5"
+    - cron: "30 19 * * 1-5"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      FAST_ALPACA_API_KEY: ${{ secrets.FAST_ALPACA_API_KEY }}
+      FAST_ALPACA_SECRET_KEY: ${{ secrets.FAST_ALPACA_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: |
+          git config user.name "stock-bot"
+          git config user.email "stock-bot@users.noreply.github.com"
+      - name: Run both bots until the market closes (practice money only)
+        run: python all_day.py

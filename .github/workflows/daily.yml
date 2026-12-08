@@ -1,11 +1,6 @@
 name: Daily paper trade
 
 on:
-  schedule:
-    # GitHub uses UTC and can start a few minutes late. These two times cover
-    # 1:15 and 2:15 PM Central in winter (2:15 and 3:15 in summer); the bot
-    # skips any run when the market is closed and never trades twice a day.
-    - cron: "15 19,20 * * 1-5"
   workflow_dispatch: {}   # lets you press "Run workflow" by hand
 
 permissions:
