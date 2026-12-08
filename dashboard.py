@@ -47,29 +47,17 @@ def read_log(path):
 
 
 def explain(row):
-    word = "above" if row["pct"] >= 0 else "below"
-    if row["choice"] == "hold_spy":
-        meaning = ("That means prices have been climbing, so the bot wants to stay invested "
-                   "and ride the rise.")
-    else:
-        meaning = ("That means prices have been slipping, so the bot wants to stay out and keep "
-                   "your money safe in cash until things start climbing again.")
-    return (f"On {row['date']}, one share of SPY cost ${row['price']:,.2f}. Over the last 10 months "
-            f"it cost ${row['avg']:,.2f} on average. So that price is {abs(row['pct']):.1f}% {word} "
-            f"its usual level. {meaning}")
+    return (f"On {row['date']}, one share of SPY cost ${row['price']:,.2f}. The bot's plan is simple: "
+            "own SPY and keep it through ups and downs, because over many years that has beaten "
+            "almost every way of jumping in and out. It never sells on its own; it only buys SPY "
+            "with any cash it has.")
 
 
 def summary(row, owns_now):
     if row is None:
-        return "The bot hasn't checked the market yet. Once it runs, this box will say what it's doing and why."
-    if row["choice"] == "hold_spy":
-        return ("Your bot is invested. Stock prices have been going up, so it's holding on. "
-                "It will sell if prices drop clearly below their usual level.")
-    return ("Your bot is sitting on the sidelines, holding cash. Stock prices have dipped a little "
-            "below their usual level, so it's waiting until they climb back up before buying. "
-            "Nothing has been bought or sold yet." if not owns_now else
-            "Your bot is holding cash because prices have been slipping. It will buy back in once "
-            "they climb clearly above their usual level.")
+        return "The bot hasn't run yet. On its first run it buys SPY with its $1,000, then simply holds it."
+    return ("Your main bot owns SPY and is holding it for the long run. It doesn't try to guess the "
+            "market, so there's nothing for it to do on most days.")
 
 
 # ---------- tiny SVG line chart ----------
@@ -215,7 +203,7 @@ def build_glance(now, main_info, fast_info, spy_today):
     if main_info:
         total += main_info["value"]
         total_change += main_info["value"] - main_info["start_of_day"]
-        cards.append(card("Main bot (slow and steady)", main_info["value"],
+        cards.append(card("Main bot (buy and hold SPY)", main_info["value"],
                           main_info["value"] - main_info["start_of_day"], [main_info["stance"]]))
     if fast_info:
         total += fast_info["value"]
@@ -363,18 +351,17 @@ table{{border-collapse:collapse;width:100%;font-size:13px}} th,td{{text-align:le
 <div class="now"><b>What's happening right now</b><br>{now_box}</div>
 <div class="tiles">{tiles}</div>
 <h2>How the bot decides</h2>
-<p>The bot watches one thing: the price of <span class="term" title="SPY is a single investment that holds the 500 biggest US companies, like Apple, Microsoft and Amazon. Buying one share of SPY is like buying a tiny slice of all of them at once.">SPY</span>.
-Every weekday it compares today's price with SPY's <span class="term" title="The average price over the last 200 trading days, about 10 months. It smooths out daily ups and downs so you can see which way prices are generally heading. Experts call this the 200-day average.">usual level</span>.</p>
+<p>The main bot follows the simplest plan there is: buy <span class="term" title="SPY is a single investment that holds the 500 biggest US companies, like Apple, Microsoft and Amazon. Buying one share of SPY is like buying a tiny slice of all of them at once.">SPY</span> and hold it.</p>
 <ul>
-<li>If today's price is clearly <b>above</b> the usual level (more than 1% higher), prices are rising, so the bot <b>buys and holds</b>.</li>
-<li>If it's clearly <b>below</b> (more than 1% lower), prices are falling, so the bot <b>sells and waits in cash</b>.</li>
-<li>In between, it does nothing, so it doesn't keep buying and selling over tiny wiggles.</li>
+<li>It uses its cash to buy SPY (it can buy part of a share).</li>
+<li>It never sells because of price moves. Drops are part of the ride; history says patience pays.</li>
+<li>Once a day it checks for any leftover cash and invests it.</li>
 </ul>
 <h2>Why the bot is doing what it's doing today</h2>{why}
-<h2>Are prices going up or down?</h2>
-<div class="muted">The blue line is SPY's price each day over the last year. The dashed gray line is its usual level. When blue is above gray, prices are rising and the bot wants to be invested. When blue dips below gray, the bot wants to be in cash. Hover over the chart to see exact numbers.</div>{spy_chart}
+<h2>SPY over the last year</h2>
+<div class="muted">The blue line is SPY's price each day. The dashed gray line is its usual level (average of the last 10 months), shown just for context: the bot doesn't act on it. Hover over the chart to see exact numbers.</div>{spy_chart}
 <h2>Is the bot doing better than the simple option?</h2>
-<div class="muted">The simple option means putting the same money into SPY on day one and never touching it. Most experts say that is hard to beat, so it's the fair thing to compare the bot against. Blue is your bot; orange is the simple option.</div>{eq_chart}
+<div class="muted">The main bot now follows the simple option (buy SPY once, keep it), so blue and orange should stay close together. Blue is your bot; orange is the simple option.</div>{eq_chart}
 <h2>Trades the bot has made</h2>
 <div class="muted">A <span class="term" title="A share is one unit of ownership. The bot can buy part of a share, so you may see numbers like 127.5.">share</span> is one unit of SPY. The price is what the bot paid or got per share.</div>
 <table><tr><th>When</th><th>Bought or sold</th><th>Shares</th><th>Price per share</th><th>Status</th></tr>{orows}</table>
@@ -386,7 +373,6 @@ Every weekday it compares today's price with SPY's <span class="term" title="The
 <dt>Pretend account (paper trading)</dt><dd>A practice account from Alpaca with $1,000 of fake money. It works like the real thing, but nothing you win or lose is real.</dd>
 <dt>SPY</dt><dd>One investment that holds the 500 biggest US companies. When people say "the stock market went up," they usually mean this group.</dd>
 <dt>Usual level (200-day average)</dt><dd>SPY's average price over roughly the last 10 months. It shows the general direction and ignores day-to-day noise.</dd>
-<dt>Waiting in cash</dt><dd>The bot has sold, or hasn't bought, and the money just sits there. It can't lose value from price drops, but it also doesn't grow when prices rise.</dd>
 <dt>Simple option</dt><dd>Buying SPY once and holding it no matter what. It's the benchmark: if the bot can't beat it, the simple option is better.</dd>
 </dl>
 </div>
@@ -503,8 +489,7 @@ def main():
     except Exception as e:  # the quick view still works without it
         print("SPY today unavailable:", e)
     d0 = decisions[0] if decisions else None
-    stance = ("Invested in SPY" if d0 and d0["choice"] == "hold_spy" else "Waiting in cash") + \
-        (f" (SPY is {d0['pct']:+.1f}% vs its usual level)" if d0 else "")
+    stance = "Holding SPY for the long run" if d0 else "Will buy SPY on its first run"
     main_info = {"value": account_value, "start_of_day": float(main_acct.last_equity), "stance": stance}
     out = os.path.join(HERE, "dashboard.html")
     with open(out, "w", encoding="utf-8") as f:

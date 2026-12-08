@@ -1,4 +1,4 @@
-"""Stock bot v1: SPY trend follower. PAPER TRADING ONLY by default.
+"""Main bot: buy SPY and hold it (no selling on signals). PAPER TRADING ONLY by default.
 
 Run once a day, about 20 minutes before the market closes
 (2:40 PM Central). Usage:
@@ -83,7 +83,7 @@ def main():
     equity = float(account.equity)
     positions = {pos.symbol: pos for pos in trading.get_all_positions()}
     invested = SYMBOL in positions
-    choice = strategy.decide(price, average, invested)
+    choice = "hold_spy"  # Caleb chose plain buy-and-hold (2026-12-08): never sell on signals
 
     log.info("SPY price %.2f, 200-day average %.2f (%+.1f%%). Holding SPY now: %s. Decision: %s",
              price, average, (price / average - 1) * 100, invested, choice)
@@ -92,16 +92,14 @@ def main():
         log.warning("There are open orders already. Stopping to be safe.")
         return
 
-    if choice == "hold_spy" and not invested:
-        notional = round(min(float(account.cash), equity * MAX_INVESTED_SHARE), 2)
+    cash = float(account.cash)
+    if cash >= 2:  # put any uninvested cash into SPY, keep $1 spare
+        notional = round(cash - 1, 2)
         action = ("BUY", MarketOrderRequest(symbol=SYMBOL, notional=notional,
                                             side=OrderSide.BUY, time_in_force=TimeInForce.DAY))
         log.info("Plan: buy $%.2f of SPY", notional)
-    elif choice == "hold_cash" and invested:
-        action = ("SELL", None)
-        log.info("Plan: sell all %s shares of SPY", positions[SYMBOL].qty)
     else:
-        log.info("Plan: no change.")
+        log.info("Plan: no change. Holding SPY for the long run.")
         return
 
     if not args.trade:
