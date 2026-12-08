@@ -16,4 +16,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install yfinance pandas
-      - run: python research.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: set -o pipefail; python research.py | tee -a "$GITHUB_STEP_SUMMARY"

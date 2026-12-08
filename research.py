@@ -20,8 +20,17 @@ COST = 0.0005
 
 def load_prices():
     import yfinance as yf
-    df = yf.download(TICKERS, start="2004-12-01", auto_adjust=True, progress=False)["Close"]
-    return df.dropna()
+    cols = {}
+    for t in TICKERS:  # one at a time; parallel downloads can fail
+        for _ in range(3):
+            d = yf.download(t, start="2004-12-01", auto_adjust=True, progress=False, threads=False)
+            if len(d):
+                cols[t] = d["Close"].squeeze()
+                break
+    missing = [t for t in TICKERS if t not in cols]
+    if missing:
+        raise SystemExit(f"Could not download: {missing}")
+    return pd.DataFrame(cols).dropna()
 
 
 def month_end_mask(idx):
