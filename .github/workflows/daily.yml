@@ -40,7 +40,9 @@ jobs:
         if: always()
         with:
           name: dashboard
-          path: dashboard.html
+          path: |
+            dashboard.html
+            report.html
           retention-days: 30
       - name: Save the bot's log
         if: always()
