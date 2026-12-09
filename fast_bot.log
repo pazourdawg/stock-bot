@@ -132,3 +132,5 @@
 2026-12-09 20:21:41,572 INFO SELL AMD at about $418.19 (bought $427.45): stop loss (-2.2%)
 2026-12-09 20:31:45,550 INFO Check: account $984.80, cash $984.80, 28 min to close
 2026-12-09 20:31:45,550 INFO Too close to the market close to start a new trade.
+2026-12-09 20:41:48,591 INFO Check: account $984.80, cash $984.80, 18 min to close
+2026-12-09 20:41:48,592 INFO Too close to the market close to start a new trade.
