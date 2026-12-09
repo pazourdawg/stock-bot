@@ -66,3 +66,5 @@
 2026-12-08 19:58:18,883 INFO HOLD MSFT: $477.23 vs bought $469.89 (+1.6%)
 2026-12-08 20:08:21,830 INFO Check: account $1013.80, cash $100.01, 51 min to close
 2026-12-08 20:08:21,830 INFO HOLD MSFT: $477.09 vs bought $469.89 (+1.5%)
+2026-12-09 15:09:47,972 INFO Check: account $1013.48, cash $1013.48, 350 min to close
+2026-12-09 15:09:48,506 INFO BUY $912.13 of AMD (part shares are fine): up +4.1% since this morning, the strongest on the list. It will sell at -1% or +2%, or before the close
