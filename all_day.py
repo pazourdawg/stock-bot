@@ -45,7 +45,14 @@ def publish():
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=HERE).returncode:
         sh("git", "commit", "-q", "-m", f"Bot update {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M} UTC")
         for _ in range(3):
-            if sh("git", "pull", "-q", "--rebase") == 0 and sh("git", "push", "-q") == 0:
+            if sh("git", "pull", "-q", "--rebase") != 0:
+                # Another run changed the same files. Our copies already include
+                # everything up to when we started, so put ours on top of theirs.
+                sh("git", "rebase", "--abort")
+                sh("git", "fetch", "-q", "origin", "main")
+                sh("git", "reset", "--soft", "origin/main")
+                sh("git", "commit", "-q", "-m", f"Bot update {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M} UTC")
+            if sh("git", "push", "-q") == 0:
                 break
             time.sleep(5)
 
@@ -53,6 +60,7 @@ def publish():
 def main():
     t = TradingClient(os.environ["FAST_ALPACA_API_KEY"], os.environ["FAST_ALPACA_SECRET_KEY"], paper=True)
     started = time.time()
+    sh("git", "pull", "-q", "--rebase")  # start from the newest logs, not the ones from when this job was queued
     while time.time() - started < BUDGET:
         clock = t.get_clock()
         if not clock.is_open:
