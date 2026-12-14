@@ -282,3 +282,5 @@
 2026-12-11 20:59:33,083 INFO Too close to the market close to start a new trade.
 2026-12-14 15:19:40,552 INFO Check: account $955.87, cash $955.87, 340 min to close
 2026-12-14 15:19:40,764 INFO BUY $860.28 of AMD (part shares are fine): up +4.4% since this morning, the strongest on the list. It will sell at -1% or +2%, or before the close
+2026-12-14 15:29:44,994 INFO Check: account $959.99, cash $95.60, 330 min to close
+2026-12-14 15:29:44,994 INFO HOLD AMD: $437.30 vs bought $435.22 (+0.5%)
