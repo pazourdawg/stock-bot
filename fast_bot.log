@@ -500,3 +500,5 @@
 2026-12-16 20:43:32,736 INFO SELL MSFT at about $424.08 (bought $425.93): market closes soon, no overnight holding
 2026-12-16 20:53:37,390 INFO Check: account $924.73, cash $924.73, 6 min to close
 2026-12-16 20:53:37,390 INFO Too close to the market close to start a new trade.
+2026-12-16 20:59:35,642 INFO Check: account $924.73, cash $924.73, 0 min to close
+2026-12-16 20:59:35,643 INFO Too close to the market close to start a new trade.
