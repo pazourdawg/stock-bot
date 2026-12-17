@@ -502,3 +502,5 @@
 2026-12-16 20:53:37,390 INFO Too close to the market close to start a new trade.
 2026-12-16 20:59:35,642 INFO Check: account $924.73, cash $924.73, 0 min to close
 2026-12-16 20:59:35,643 INFO Too close to the market close to start a new trade.
+2026-12-17 14:31:02,352 INFO Check: account $924.66, cash $924.66, 388 min to close
+2026-12-17 14:31:02,729 INFO BUY $832.19 of NVDA (part shares are fine): up +1.6% since this morning, the strongest on the list. It will sell at -1% or +2%, or before the close
