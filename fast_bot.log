@@ -506,3 +506,5 @@
 2026-12-17 14:31:02,729 INFO BUY $832.19 of NVDA (part shares are fine): up +1.6% since this morning, the strongest on the list. It will sell at -1% or +2%, or before the close
 2026-12-17 14:41:08,600 INFO Check: account $930.93, cash $92.48, 378 min to close
 2026-12-17 14:41:08,600 INFO HOLD NVDA: $132.78 vs bought $131.78 (+0.8%)
+2026-12-17 14:51:13,276 INFO Check: account $943.46, cash $92.48, 368 min to close
+2026-12-17 14:51:13,364 INFO SELL NVDA at about $134.75 (bought $131.78): take profit (+2.3%)
