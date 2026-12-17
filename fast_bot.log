@@ -514,3 +514,5 @@
 2026-12-17 15:11:24,495 INFO HOLD META: $706.11 vs bought $708.21 (-0.3%)
 2026-12-17 15:21:29,062 INFO Check: account $933.58, cash $94.30, 338 min to close
 2026-12-17 15:21:29,135 INFO SELL META at about $700.45 (bought $708.21): stop loss (-1.1%)
+2026-12-17 15:31:33,534 INFO Check: account $933.64, cash $933.64, 328 min to close
+2026-12-17 15:31:33,837 INFO BUY $840.28 of AMD (part shares are fine): up +3.0% since this morning, the strongest on the list. It will sell at -1% or +2%, or before the close
