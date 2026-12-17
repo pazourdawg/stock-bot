@@ -10,3 +10,5 @@
 2026-12-15 20:18:53,006 INFO Plan: no change. Holding SPY for the long run.
 2026-12-16 20:23:23,376 INFO SPY price 698.00, 200-day average 735.39 (-5.1%). Holding SPY now: True. Decision: hold_spy
 2026-12-16 20:23:23,447 INFO Plan: no change. Holding SPY for the long run.
+2026-12-17 20:24:13,244 INFO SPY price 718.25, 200-day average 735.47 (-2.3%). Holding SPY now: True. Decision: hold_spy
+2026-12-17 20:24:13,321 INFO Plan: no change. Holding SPY for the long run.
