@@ -658,3 +658,5 @@
 2026-12-18 20:34:16,270 INFO HOLD TSLA: $389.41 vs bought $388.12 (+0.3%)
 2026-12-18 20:44:20,464 INFO Check: account $988.81, cash $98.88, 15 min to close
 2026-12-18 20:44:20,536 INFO SELL TSLA at about $388.17 (bought $388.12): market closes soon, no overnight holding
+2026-12-18 20:54:24,835 INFO Check: account $988.76, cash $988.76, 5 min to close
+2026-12-18 20:54:24,835 INFO Too close to the market close to start a new trade.
