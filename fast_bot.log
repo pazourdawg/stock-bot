@@ -736,3 +736,5 @@
 2026-12-21 20:24:14,594 INFO HOLD AAPL: $341.32 vs bought $339.99 (+0.4%)
 2026-12-21 20:34:18,277 INFO Check: account $992.87, cash $98.88, 25 min to close
 2026-12-21 20:34:18,277 INFO HOLD AAPL: $341.58 vs bought $339.99 (+0.5%)
+2026-12-21 20:44:21,346 INFO Check: account $994.15, cash $98.88, 15 min to close
+2026-12-21 20:44:21,366 INFO SELL AAPL at about $342.07 (bought $339.99): market closes soon, no overnight holding
