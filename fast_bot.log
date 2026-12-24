@@ -944,3 +944,5 @@
 2026-12-24 17:42:09,251 INFO SELL META at about $735.46 (bought $740.53): market closes soon, no overnight holding
 2026-12-24 17:52:12,182 INFO Check: account $1008.26, cash $1008.26, 7 min to close
 2026-12-24 17:52:12,182 INFO Too close to the market close to start a new trade.
+2026-12-24 17:59:33,314 INFO Check: account $1008.26, cash $1008.26, 0 min to close
+2026-12-24 17:59:33,314 INFO Too close to the market close to start a new trade.
