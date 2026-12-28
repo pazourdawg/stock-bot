@@ -1024,3 +1024,5 @@
 2026-12-28 20:44:36,201 INFO SELL NVDA at about $141.74 (bought $139.45): market closes soon, no overnight holding
 2026-12-28 20:54:41,382 INFO Check: account $1023.05, cash $1023.05, 5 min to close
 2026-12-28 20:54:41,383 INFO Too close to the market close to start a new trade.
+2026-12-28 20:59:36,271 INFO Check: account $1023.05, cash $1023.05, 0 min to close
+2026-12-28 20:59:36,271 INFO Too close to the market close to start a new trade.
