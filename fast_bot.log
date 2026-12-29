@@ -1098,3 +1098,5 @@
 2026-12-29 20:13:55,718 INFO No stock is up at least 0.5% today. Waiting.
 2026-12-29 20:23:58,471 INFO Check: account $1013.58, cash $1013.58, 36 min to close
 2026-12-29 20:23:58,510 INFO No stock is up at least 0.5% today. Waiting.
+2026-12-29 20:34:02,139 INFO Check: account $1013.58, cash $1013.58, 25 min to close
+2026-12-29 20:34:02,139 INFO Too close to the market close to start a new trade.
