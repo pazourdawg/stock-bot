@@ -1184,3 +1184,5 @@
 2026-12-30 20:43:37,380 INFO Too close to the market close to start a new trade.
 2026-12-30 20:53:41,950 INFO Check: account $992.97, cash $992.97, 6 min to close
 2026-12-30 20:53:41,950 INFO Too close to the market close to start a new trade.
+2026-12-30 20:59:35,195 INFO Check: account $992.97, cash $992.97, 0 min to close
+2026-12-30 20:59:35,195 INFO Too close to the market close to start a new trade.
