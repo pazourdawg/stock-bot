@@ -1106,3 +1106,5 @@
 2026-12-29 20:54:07,761 INFO Too close to the market close to start a new trade.
 2026-12-29 20:59:33,422 INFO Check: account $1013.58, cash $1013.58, 0 min to close
 2026-12-29 20:59:33,422 INFO Too close to the market close to start a new trade.
+2026-12-30 14:31:00,635 INFO Check: account $1013.55, cash $1013.55, 388 min to close
+2026-12-30 14:31:00,694 INFO BUY $912.19 of AMD (part shares are fine): up +0.9% since this morning, the strongest on the list. It will sell at -1% or +2%, or before the close
