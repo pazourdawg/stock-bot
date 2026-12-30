@@ -1124,3 +1124,5 @@
 2026-12-30 15:41:19,544 INFO HOLD AMD: $479.91 vs bought $484.57 (-1.0%)
 2026-12-30 15:51:22,088 INFO Check: account $1004.56, cash $101.37, 308 min to close
 2026-12-30 15:51:22,088 INFO HOLD AMD: $479.79 vs bought $484.57 (-1.0%)
+2026-12-30 16:01:24,710 INFO Check: account $1002.75, cash $101.37, 298 min to close
+2026-12-30 16:01:24,719 INFO SELL AMD at about $478.83 (bought $484.57): stop loss (-1.2%)
